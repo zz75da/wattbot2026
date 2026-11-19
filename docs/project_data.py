@@ -249,8 +249,8 @@ NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
     ("Done 19 Nov", "e09 rule re-checked on the final pipeline (e16_comb, 1 switch): no t05. Kaggle "
                     "token rotated by the user."),
     ("Frozen 19 Nov", "No further paid runs. Final picks: t04 (main, LB 0.942) + t03 (rounding "
-                      "hedge, LB 0.938); third slot left empty. User: select both on Kaggle, post "
-                      "the submission card + repo link and the gold-inconsistency note."),
+                      "hedge, LB 0.938) selected on Kaggle; third slot left empty. Submission card "
+                      "(tag v0.4.2-t04) posted in the Writeup Index thread. Public rank 5th."),
 ]
 
 # =========================================================================== shared content
