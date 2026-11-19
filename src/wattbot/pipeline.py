@@ -58,12 +58,17 @@ wording of the question), no unit text, no thousands separators, no "~" or "%". 
 Scale words belong in the number unless the unit itself contains them: unit "liters" + source \
 "5.4 million liters" -> 5400000; unit "USD" + "$2.3 billion" -> 2300000000; unit "million \
 gallons" + "3 million gallons" -> 3. "percent" -> 53 for 53% (not 0.53). "multiplier" -> 40 for \
-"40x". Copy numbers exactly as printed (no extra rounding, no extra digits). When a calculation \
-is needed, compute it from the excerpt values and keep 3 significant digits; give a whole number \
-only when the question asks to estimate a count of days, hours, GPUs or similar.
+"40x". Copy numbers exactly as printed (no extra rounding, no extra digits).
+- If any excerpt states the requested number directly (including a ratio such as "40 times" or a \
+rounded summary figure such as "about 1.9 billion gallons"), copy that stated number instead of \
+recomputing it. Only when no excerpt states it, compute it from excerpt values and do NOT round \
+the result (keep at least 4 significant digits); give a whole number only when the question asks \
+to estimate a count of days, hours, GPUs or similar.
+- Calculations that combine several sources: find each input quantity in the excerpt that \
+reports exactly that quantity (same metric, same scope, same year) before computing.
 - Categorical and name answers: copy the source's words exactly (no titles like "Senator", no \
 changed word forms, no British/American respelling).
-- "True or False" questions: 1 if true, 0 if false.
+- "True or False" and yes/no questions: 1 if true/yes, 0 if false/no.
 - If the question asks for a range, two values, or several items: a tuple "(a,b)" with every value.
 - If the value can only be read approximately from a chart, give your single best estimate.
 - Categorical answers (expected unit is_blank): the shortest exact name or phrase used in the \
@@ -74,9 +79,11 @@ an empty list or empty string when you know the answer.
 - Use "is_blank" ONLY if the excerpts genuinely do not contain the information. Read every \
 excerpt, including tables, before concluding that.
 
-Rules for ref_id: the list of doc_ids of ALL excerpts that state the answer or supply a number \
-used to compute it (several documents may each state it). Do not cite documents that are only \
-related. Use [] if answer_value is is_blank.
+Rules for ref_id (scored by precision AND recall): the doc_id of the document the answer is \
+taken from — usually exactly one. Add another doc_id only if (a) it supplies one of the numbers \
+combined in a calculation, or (b) the question explicitly refers to several studies/sources. Do \
+not cite documents that merely repeat, discuss or relate to the figure. Use [] if answer_value \
+is is_blank.
 
 Return JSON with keys in this order:
 "explanation": 1-3 sentences linking the evidence to the answer (mention any unit conversion),
@@ -104,6 +111,10 @@ def normalize_value(raw, question: str) -> str:
             return "1"
         if low in {"0", "false", "no"} or (low.startswith("false")):
             return "0"
+    if v.lower().rstrip(".") in {"yes", "true"}:     # yes/no question not phrased "True or False"
+        return "1"
+    if v.lower().rstrip(".") in {"no", "false"}:
+        return "0"
     # strip decorations from a plain number: "~1,200 kWh", "53%", "40x"
     if not v.startswith(("(", "[")):
         cand = re.sub(r"^[~≈<>]=?\s*", "", v).replace(",", "")
@@ -174,6 +185,7 @@ class Config:
     blank_vote_ratio: float = 0.5   # answer blank only if > this share of samples abstain
     rerank: str = "remote"          # remote (hosted qwen3-reranker-8b) | local | none
     rerank_model: str = "cohere/rerank-5-pro"   # = qwen3-reranker-8b on recall, ~4x cheaper
+    subq_k: int = 0                 # extra passages per planner sub-query (multi-hop), 0 = off
 
 
 @dataclass
@@ -240,7 +252,7 @@ class WattBot:
         queries = await self.plan(question)
         loop = asyncio.get_running_loop()
         hits = await loop.run_in_executor(None, self.ret.search, question, queries,
-                                          self.cfg.top_k, self.cfg.n_candidates)
+                                          self.cfg.top_k, self.cfg.n_candidates, self.cfg.subq_k)
         ctx, ctx_docs = self.context(hits)
         ex = self.examples(question, qid if exclude_train else None)
 
@@ -252,7 +264,7 @@ class WattBot:
         # retry with a wider net when most samples abstain
         if sum(s["_value"] == BLANK for s in samples) > self.cfg.n_samples * self.cfg.blank_vote_ratio:
             hits2 = await loop.run_in_executor(None, self.ret.search, question, queries,
-                                               self.cfg.retry_top_k, self.cfg.n_candidates * 2)
+                                               self.cfg.retry_top_k, self.cfg.n_candidates * 2, self.cfg.subq_k)
             ctx2, docs2 = self.context(hits2)
             more = await asyncio.gather(*[self.generate(question, unit, ctx2, ex, 100 + s)
                                           for s in range(self.cfg.n_samples)])

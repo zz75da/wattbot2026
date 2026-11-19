@@ -91,6 +91,22 @@ class Retriever:
         return [(cids[i], float(scores[i])) for i in order]
 
     def search(self, question: str, queries: list[str], top_k: int = 12,
-               n_candidates: int = 60) -> list[tuple[int, float]]:
+               n_candidates: int = 60, subq_k: int = 0) -> list[tuple[int, float]]:
+        """Rerank the fused candidates against the question; with subq_k > 0 also rerank them
+        against each planner sub-query and add its top subq_k passages (multi-hop questions:
+        the passage holding the 2nd input of a calculation scores low against the whole question)."""
         qs = [question] + [q for q in queries if q.strip() and q.strip() != question.strip()]
-        return self.rerank(question, self.candidates(qs, n_out=n_candidates), top_k)
+        cands = self.candidates(qs, n_out=n_candidates)
+        hits = self.rerank(question, cands, top_k)
+        if subq_k:
+            seen = {c for c, _ in hits}
+            for q in qs[1:]:
+                added = 0
+                for c, s in self.rerank(q, cands, len(cands)):   # one (cached) call per sub-query
+                    if added == subq_k:
+                        break
+                    if c not in seen:
+                        hits.append((c, s))
+                        seen.add(c)
+                        added += 1
+        return hits
