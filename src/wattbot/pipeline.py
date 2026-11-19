@@ -325,7 +325,8 @@ class WattBot:
         win_key = counts.most_common(1)[0][0]
         winners = [s for s in answered if vote_key(s["_value"]) == win_key]
         # refs: keep doc ids cited by at least half of the agreeing samples, and present in context
-        ref_counts = Counter(r for s in winners for r in set(_as_list(s.get("ref_id"))))
+        # dict.fromkeys, not set: keeps the model's order, so output does not depend on PYTHONHASHSEED
+        ref_counts = Counter(r for s in winners for r in dict.fromkeys(_as_list(s.get("ref_id"))))
         refs = [r for r, c in ref_counts.items() if c >= math.ceil(len(winners) / 2)
                 and (r in ctx_docs or r in self.meta.index)]
         best = winners[0]
