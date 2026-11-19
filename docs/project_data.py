@@ -106,6 +106,19 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "rendered at 1400 px and described by Claude Haiku 5.5 (caption, axes, every legend entry "
      "with count, readable values). 750 descriptions -> 'figure' chunks in the index.",
      "$0.99; train 0.938, public LB 0.938 (t03)."),
+    ("2026-11-19", "24. Second model family + verification",
+     "combine.py: run a 2nd generator on identical context, keep agreements, settle the 28 "
+     "disagreements by (a) an evidence rule against the corpus or (b) a Sonnet 5.5 judge.",
+     "DeepSeek V4 Flash alone 0.911; evidence rule +0.4 (noise); judge -0.7. Haiku alone kept. "
+     "Of 28 disagreements Haiku alone was right on 12, DeepSeek alone on 4: little to gain."),
+    ("2026-11-19", "25. Error audit + deterministic post-processing",
+     "scripts/audit_errors.py rebuilds each wrong question's context from the caches ($0): all 16 "
+     "value errors of e07 had a gold doc in the top-15 -> reasoning, not retrieval. Arithmetic was "
+     "never wrong (Math errors: 4 wrong input chosen, 1 rounding, 1 stated '~55x' vs exact 53.6), so "
+     "Python-side arithmetic was NOT built. finalize() gained 3-s.f. rounding of computed values "
+     "and multiple-choice snapping; scripts/replay_finalize.py re-applies it to saved samples ($0). "
+     "Sonnet 5.5 escalation on 63 calculation/multi-source questions: +1 fixed for $1.41, not adopted.",
+     "e11_fin train 0.944 (+2 fixed / 0 broken), holdout 0.979; t04 public LB 0.942."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -153,6 +166,9 @@ SUBMISSIONS = [  # (date, experiment id, public LB score, selected?, notes)
     ("2026-11-19", "t03_figs", "0.938", "candidate",
      "Config of e07 (train 0.938): e06a + vision figure descriptions. Public LB = train score. "
      "Git tag v0.3-t03."),
+    ("2026-11-19", "t04_fin", "0.942", "candidate",
+     "t03 answers re-finalized at $0 (3-s.f. rounding of computed values, multiple-choice snapping); "
+     "train 0.944, holdout 0.979. Git tag v0.4-t04."),
 ]
 
 DECISIONS = [  # (date, decision, rationale)
@@ -180,22 +196,19 @@ DECISIONS = [  # (date, decision, rationale)
      "+4.2 pts on full train with one sample, at $0.36 per 245 questions; 5-sample voting with "
      "gpt-oss gained only +1.3 pts for $0.87. Confirms the 2025 lesson that generator strength "
      "matters more than ensembling."),
+    ("2026-11-19", "No paid escalation or 2nd generator; keep >= $2 reserve",
+     "The audit showed retrieval is not the bottleneck and the remaining errors are source-choice "
+     "ambiguities; Sonnet escalation fixed 1 of 63 for $1.41. Spend is reserved for final test runs."),
 ]
 
-NEXT_STEPS = [  # revised 19 Nov after baseline (train 0.916 / LB 0.909); priorities from error analysis
-    ("20-21 Nov", "Evaluation hygiene: per-type error report (Table/Figure/Math/CrossPaper/NA), "
-                  "a frozen 60-question hold-out split, bootstrap confidence intervals so that "
-                  "+/-1 pt changes are not over-read."),
-    ("21-23 Nov", "Citation layer (20% of score): verify the quote exists in the cited doc's text, "
-                  "drop refs without evidence, add docs that contain the same quoted value "
-                  "(ref F1 is 0.915 -> target 0.95)."),
-    ("22-24 Nov", "Evidence retrieval: separate table index + figure captions (vision model on "
-                  "the ~17 figure-type questions), sentence-window context expansion, "
-                  "weighted RRF; candidate pool 60 -> 100."),
-    ("24-27 Nov", "Answer verification: second, independent model family (DeepSeek V4 / GPT-5.6 "
-                  "luna) as extractor + evidence-matched selection instead of plain voting; "
-                  "deterministic numeric/unit validator."),
-    ("28-30 Nov", "Ablations on the hold-out, use the 2 daily submissions on the best configs."),
+NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
+    ("Done 19 Nov", "Evaluation hygiene, citation study, prompt fixes, figure descriptions, 2nd model "
+                    "+ verification, error audit, deterministic post-processing (t01-t04)."),
+    ("20-25 Nov", "Free prompt rules for source choice (prefer exact table values over '~' rounded "
+                  "statements; 'name one of the two' -> the first; scope must match or abstain), "
+                  "tested by one Haiku train run (~$0.35) and kept only if 0 net broken."),
+    ("26-30 Nov", "Robustness: re-run the final config twice to measure LB/train stability; "
+                  "keep >= $2 for the final test runs."),
     ("1-2 Dec", "Freeze; pick final submissions; tag repo per submission; WRITEUP.md + card."),
 ]
 
@@ -398,6 +411,19 @@ EXPERIMENT_NOTES: dict[str, str] = {
                  "down, overall -0.3 -> within noise, not adopted.",
     "e07_figs": "e06a + 750 figure descriptions from a vision LLM (Haiku 5.5 on 918 rendered pages, "
                 "$0.99) indexed as 'figure' chunks. Figure questions 0.900 -> 0.956; holdout 0.966.",
+    "e08_dsv4": "Second model family, same context (planner pinned to Haiku): DeepSeek V4 Flash alone "
+                "0.911 (Math 0.68, CrossPaper 0.67).",
+    "e08_luna": "GPT-5.6 luna alone: 0.744 -> discarded.",
+    "e09_comb": "Haiku + DeepSeek, disagreements settled by an evidence rule (quote found in cited doc "
+                "+ value inside quote): 1 switch, +0.4 (noise). Oracle ceiling 0.952.",
+    "e10_judge": "Same, disagreements settled by Claude Sonnet 5.5 as judge: 4 switches, 0 fixed / "
+                 "2 broken -> -0.7. Not adopted.",
+    "e11_fin": "e07 samples re-finalized ($0): computed values rounded to 3 significant figures "
+               "(scalar golds use source precision, tolerance is only 0.1%), categorical answers "
+               "snapped to the option offered in the question. +2 fixed / 0 broken: 0.944, holdout 0.979.",
+    "e12_sonnet_esc": "Escalation: questions whose answer shows a calculation or cites 2+ docs (63) "
+                      "re-answered by Claude Sonnet 5.5 on the same context. Merged: 0.948 (+1 fixed, "
+                      "0 broken, noise) for $1.41 -> not adopted (test would cost ~$1.6).",
 }
 RETRIEVAL_RESULTS: list[tuple] = [  # (variant, hit@5, hit@10, hit@15, recall@15)
     ("BM25 (lexical)", "0.833", "0.883", "0.888", "0.863"),
@@ -427,6 +453,16 @@ FINDINGS: list[str] = [
     "with a vision model (caption + axes + legend count + values) fixed most Figure questions "
     "(0.90 -> 0.96) for under $1. Caption detection alone misses figures whose caption is inside "
     "the image, so pages dominated by an image or vector drawing are added.",
+    "Model diversity did not pay here: a 2nd family (DeepSeek V4) is right alone on only 4 of 245 "
+    "questions, while switching risks 12 that Haiku had right; neither an evidence rule nor a "
+    "stronger judge (Sonnet 5.5) picked the right side reliably. Verification needs a better "
+    "signal than the quotes the generators themselves provide.",
+    "Error audit: every remaining wrong answer (16) had a gold document in its context, and no "
+    "calculation error was arithmetic: the model picks a plausible but different input (e.g. 3 Wh "
+    "instead of 0.42 Wh per query, Google's 1 L/kWh instead of Amazon's 0.18). These are choices "
+    "between defensible sources, which neither a 2nd model, a judge nor a stronger model fixes.",
+    "Free wins come from matching the scorer exactly: rounding computed values to source precision "
+    "and returning the literal option of a multiple-choice question fixed 2 answers, broke none.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "
     "cheaper one (Cohere, ~4x cheaper). Contrary to the SciRet warning, reranking helped here.",
 ]

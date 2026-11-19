@@ -22,3 +22,5 @@ runs/**/errors.txt
 docs/~$*
 runs/**/score.txt
 *.egg-info/
+runs/**/audit.csv
+runs/escalate_*_ids.txt

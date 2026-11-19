@@ -35,7 +35,8 @@ async def run(args) -> None:
     cfg = Config(model=args.model, reasoning=args.reasoning, n_samples=args.n_samples,
                  top_k=args.top_k, n_examples=args.n_examples,
                  blank_vote_ratio=args.blank_ratio, temperature=args.temperature,
-                 rerank=args.rerank, rerank_model=args.rerank_model, subq_k=args.subq_k)
+                 rerank=args.rerank, rerank_model=args.rerank_model, subq_k=args.subq_k,
+                 planner_model=args.planner_model)
     train = pd.read_csv(DATA / "train_QA.csv", encoding="utf-8-sig")
     meta = pd.read_csv(DATA / "metadata.csv", encoding="utf-8-sig")
     qs = train if args.split == "train" else pd.read_csv(DATA / "test_Q.csv", encoding="utf-8-sig")
@@ -113,6 +114,7 @@ def main() -> None:
     p.add_argument("--rerank", default="remote", choices=["remote", "local", "none"])
     p.add_argument("--rerank-model", default="cohere/rerank-5-pro")
     p.add_argument("--subq-k", type=int, default=0)
+    p.add_argument("--planner-model", default="")
     asyncio.run(run(p.parse_args()))
 
 
