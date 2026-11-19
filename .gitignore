@@ -25,3 +25,6 @@ runs/**/score.txt
 runs/**/audit.csv
 runs/escalate_*_ids.txt
 runs/test_train_nearest.csv
+
+# Word documents are local only (rebuilt by docs/build_docs.py)
+*.docx
