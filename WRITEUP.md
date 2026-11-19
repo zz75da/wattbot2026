@@ -103,10 +103,11 @@ values, identical ref sets).
   questions): CrossPaper up, Math down, -0.3 overall. Not adopted.
 - **A second model family as verifier.** DeepSeek V4 Flash on identical context scored 0.911;
   GPT-5.6 luna 0.744. Haiku and DeepSeek disagree on 28 questions: Haiku alone is right on 12,
-  DeepSeek alone on 4, both on 7, neither on 5, so even a perfect picker only reaches 0.952.
-  Choosing by evidence (quote found in the cited doc + value inside the quote) gave +0.4 (noise);
-  a Claude Sonnet 5.5 judge fixed 0 and broke 2. The quotes the generators write cannot tell
-  their answers apart.
+  DeepSeek alone on 4, both on 7, neither on 5, so a perfect picker reaches only 0.952.
+  Choosing by evidence (quote in the cited doc + value in the quote) switches 1 answer, also on
+  the final pipeline (+0.4, noise);
+  a Claude Sonnet 5.5 judge fixed 0 and broke 2. Their quotes cannot
+  separate the answers.
 - **Escalating hard questions** (any answer with a calculation or 2+ refs, 63 train questions) to
   Claude Sonnet 5.5 on the same context: +1 fixed, 0 broken, $1.41. Not worth it on test.
 - **More prompt rules after e06a.** Three targeted rules (compute a "~55x" ratio from the exact

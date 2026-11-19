@@ -152,6 +152,13 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "0 fixed, 2 broken (q107 holdout, q506 dev), 3 neutral.",
      "Train 0.938 vs 0.944, holdout 0.963 vs 0.979. Gate (+2 net fixes) not met: test samples not "
      "run, $0.78 kept in reserve."),
+    ("2026-11-19", "30. e09 rule re-checked on the final pipeline ($0)",
+     "DeepSeek V4 Flash samples re-finalized with the current finalize() (e08_fin, 14 values "
+     "rounded), then combined with e11_fin by the evidence rule (e16_comb): 219 agree, 25 keep "
+     "Haiku, 1 switch (q102, dev: (2,4) -> 2, fixed). Holdout: 0 switches.",
+     "Train 0.948 vs 0.944 (+1 fixed / 0 broken), holdout unchanged. The rule fires on 1 train "
+     "question (< 3, the overfitting floor) and would change ~1 test answer: no DeepSeek test run "
+     "pending the user's decision."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -454,6 +461,8 @@ EXPERIMENT_NOTES: dict[str, str] = {
     "e11_fin": "e07 samples re-finalized ($0): computed values rounded to 3 significant figures "
                "(scalar golds use source precision, tolerance is only 0.1%), categorical answers "
                "snapped to the option offered in the question. +2 fixed / 0 broken: 0.944, holdout 0.979.",
+    "e16_comb": "e09 rule on the final pipeline: e11_fin + DeepSeek re-finalized, evidence rule. "
+                "1 switch (q102 fixed), holdout 0: 0.948 vs 0.944. Fires on 1 question -> noise.",
     "e12_sonnet_esc": "Escalation: questions whose answer shows a calculation or cites 2+ docs (63) "
                       "re-answered by Claude Sonnet 5.5 on the same context. Merged: 0.948 (+1 fixed, "
                       "0 broken, noise) for $1.41 -> not adopted (test would cost ~$1.6).",
