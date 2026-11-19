@@ -106,6 +106,11 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "rendered at 1400 px and described by Claude Haiku 5.5 (caption, axes, every legend entry "
      "with count, readable values). 750 descriptions -> 'figure' chunks in the index.",
      "$0.99; train 0.938, public LB 0.938 (t03)."),
+    ("2026-11-19", "24. Second model family + verification",
+     "combine.py: run a 2nd generator on identical context, keep agreements, settle the 28 "
+     "disagreements by (a) an evidence rule against the corpus or (b) a Sonnet 5.5 judge.",
+     "DeepSeek V4 Flash alone 0.911; evidence rule +0.4 (noise); judge -0.7. Haiku alone kept. "
+     "Of 28 disagreements Haiku alone was right on 12, DeepSeek alone on 4: little to gain."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -398,6 +403,13 @@ EXPERIMENT_NOTES: dict[str, str] = {
                  "down, overall -0.3 -> within noise, not adopted.",
     "e07_figs": "e06a + 750 figure descriptions from a vision LLM (Haiku 5.5 on 918 rendered pages, "
                 "$0.99) indexed as 'figure' chunks. Figure questions 0.900 -> 0.956; holdout 0.966.",
+    "e08_dsv4": "Second model family, same context (planner pinned to Haiku): DeepSeek V4 Flash alone "
+                "0.911 (Math 0.68, CrossPaper 0.67).",
+    "e08_luna": "GPT-5.6 luna alone: 0.744 -> discarded.",
+    "e09_comb": "Haiku + DeepSeek, disagreements settled by an evidence rule (quote found in cited doc "
+                "+ value inside quote): 1 switch, +0.4 (noise). Oracle ceiling 0.952.",
+    "e10_judge": "Same, disagreements settled by Claude Sonnet 5.5 as judge: 4 switches, 0 fixed / "
+                 "2 broken -> -0.7. Not adopted.",
 }
 RETRIEVAL_RESULTS: list[tuple] = [  # (variant, hit@5, hit@10, hit@15, recall@15)
     ("BM25 (lexical)", "0.833", "0.883", "0.888", "0.863"),
@@ -427,6 +439,10 @@ FINDINGS: list[str] = [
     "with a vision model (caption + axes + legend count + values) fixed most Figure questions "
     "(0.90 -> 0.96) for under $1. Caption detection alone misses figures whose caption is inside "
     "the image, so pages dominated by an image or vector drawing are added.",
+    "Model diversity did not pay here: a 2nd family (DeepSeek V4) is right alone on only 4 of 245 "
+    "questions, while switching risks 12 that Haiku had right; neither an evidence rule nor a "
+    "stronger judge (Sonnet 5.5) picked the right side reliably. Verification needs a better "
+    "signal than the quotes the generators themselves provide.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "
     "cheaper one (Cohere, ~4x cheaper). Contrary to the SciRet warning, reranking helped here.",
 ]

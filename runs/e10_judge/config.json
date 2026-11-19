@@ -1,0 +1,14 @@
+{
+ "combine": [
+  "e07_figs",
+  "e08_dsv4"
+ ],
+ "judge": "anthropic/claude-sonnet-5.5",
+ "log": {
+  "agree": 217,
+  "fill_blank": 0,
+  "keep_a": 24,
+  "take_b": 4
+ },
+ "judge_cost": 0.014992
+}

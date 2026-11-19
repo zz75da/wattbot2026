@@ -186,6 +186,7 @@ class Config:
     rerank: str = "remote"          # remote (hosted qwen3-reranker-8b) | local | none
     rerank_model: str = "cohere/rerank-5-pro"   # = qwen3-reranker-8b on recall, ~4x cheaper
     subq_k: int = 0                 # extra passages per planner sub-query (multi-hop), 0 = off
+    planner_model: str = ""         # "" = same as model; fix it to compare generators on identical context
 
 
 @dataclass
@@ -235,7 +236,8 @@ class WattBot:
 
     async def plan(self, question: str) -> list[str]:
         raw = await self.llm.chat([{"role": "user", "content": PLANNER_PROMPT.format(question=question)}],
-                                  reasoning="low", max_tokens=1500)
+                                  reasoning="low", max_tokens=1500,
+                                  model=self.cfg.planner_model or None)
         qs = parse_json(raw).get("queries") or []
         return [str(q) for q in qs if str(q).strip()][:4]
 

@@ -56,15 +56,16 @@ class LLM:
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         async with self.sem:
-            for attempt in range(5):
+            for attempt in range(8):
                 try:
                     resp = await self.client.chat.completions.create(**kwargs)
                     text = resp.choices[0].message.content or ""
                     break
                 except Exception as e:  # noqa: BLE001  (rate limits, transient 5xx)
-                    if attempt == 4:
+                    if attempt == 7:
                         raise
-                    await asyncio.sleep(2 ** attempt + 1)
+                    # per-minute rate limits (429) need a pause of tens of seconds, not 1-2 s
+                    await asyncio.sleep(15 * (attempt + 1) if "429" in str(e) else 2 ** attempt + 1)
                     if "response_format" in str(e):
                         kwargs.pop("response_format", None)
         cost = float(getattr(resp.usage, "cost", 0) or (resp.usage.model_extra or {}).get("cost", 0) or 0)
