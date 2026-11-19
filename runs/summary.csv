@@ -1,0 +1,7 @@
+run,score,n,value,ref_f1,na,llm_cost_usd,model,n_samples,top_k,rerank
+e00_smoke,0.7850,20,0.800,0.675,1.000,0.016,openai/gpt-oss-120b,1,15,cohere/rerank-5-pro
+e01_base,0.8108,245,0.796,0.821,0.992,0.184,openai/gpt-oss-120b,1,15,cohere/rerank-5-pro
+e02_fmt,0.8127,245,0.796,0.830,0.996,0.205,openai/gpt-oss-120b,1,15,cohere/rerank-5-pro
+e03_vote5,0.8263,245,0.812,0.837,0.992,0.867,openai/gpt-oss-120b,5,15,cohere/rerank-5-pro
+e04_haiku55,0.8548,245,0.849,0.841,0.996,0.355,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro
+e05_haiku_agl,0.9155,245,0.910,0.915,0.996,0.041,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro

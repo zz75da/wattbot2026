@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.*
+# competition data & corpus: no redistribution (rule 7)
+data/
+corpus/
+# python / tooling
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+# generated
+docs/*.pdf
+# third-party reference code (cloned separately, see README)
+third_party/
+# run artefacts: keep configs + score reports only (predictions contain competition data)
+runs/**/predictions.csv
+runs/**/samples.jsonl
+runs/**/submission.csv
+runs/**/errors.txt
+# office lock files
+docs/~$*
+runs/**/score.txt
+*.egg-info/
