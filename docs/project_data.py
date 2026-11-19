@@ -136,6 +136,29 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "corpus/cache + dummy API key reproduces t04 with 0 LLM calls; ref order made deterministic. "
      "Git history scanned: no secrets, no competition data. WRITEUP.md written (2,300 words).",
      "Tag v0.4.1-t04 = t04 code + WRITEUP.md."),
+    ("2026-11-19", "28. Free checks for source choice, wording, near-duplicates",
+     "scripts/step1_checks.py ($0). (a) Question-passage word overlap puts a gold passage first in "
+     "4 of 11 source-choice errors (reranker: same 4) and in 193 of 203 correct single-source "
+     "questions (reranker 199) -> no candidate-list format. (b) 41/45 categorical golds are verbatim "
+     "in the gold quote; model answers are verbatim in their own quote 43/45. A question-echo "
+     "stripping rule fixed 2-3 and broke 7 per run -> rejected. (c) Test vs train: 9 test questions "
+     "with cosine >= 0.95, 24 >= 0.90; the nearest train question is already example #1 for all "
+     "317; t04 equals the neighbour's gold on 1 of 24 (q556, a different GPU, independently 1).",
+     "No paid run justified by these checks."),
+    ("2026-11-19", "29. 3-sample vote validation (train)",
+     "e15_vote3: sample 0 = e07 (temperature 0, cached), samples 1-2 at 0.7, finalize() on each "
+     "sample, majority vote (sample 0 kept when all differ). 504 paid calls, $0.60. Samples 1/2 "
+     "differ from sample 0 on 6.1% / 3.3% of questions. Overrides (1 and 2 agree against 0): 5 -> "
+     "0 fixed, 2 broken (q107 holdout, q506 dev), 3 neutral.",
+     "Train 0.938 vs 0.944, holdout 0.963 vs 0.979. Gate (+2 net fixes) not met: test samples not "
+     "run, $0.78 kept in reserve."),
+    ("2026-11-19", "30. e09 rule re-checked on the final pipeline ($0)",
+     "DeepSeek V4 Flash samples re-finalized with the current finalize() (e08_fin, 14 values "
+     "rounded), then combined with e11_fin by the evidence rule (e16_comb): 219 agree, 25 keep "
+     "Haiku, 1 switch (q102, dev: (2,4) -> 2, fixed). Holdout: 0 switches.",
+     "Train 0.948 vs 0.944 (+1 fixed / 0 broken), holdout unchanged. The rule fires on 1 train "
+     "question (< 3, the overfitting floor) and would change ~1 test answer. The +1 is "
+     "real (deterministic replay, no sampling noise) but too small: no DeepSeek test run, no t05."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -223,10 +246,11 @@ NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
                     "+ verification, error audit, deterministic post-processing (t01-t04)."),
     ("Done 19 Nov", "Citation audit (no deterministic fix), clean-clone reproduction of t04, "
                     "WRITEUP.md + submission card in tag v0.4.1-t04."),
-    ("By 2 Dec", "User: post the submission card + repo link in the Writeup Index thread; rotate "
-                 "the Kaggle token. Optional, only if clearly validated: a 3rd final pick that "
-                 "differs on an uncertain choice. Keep >= $2 reserve."),
-    ("1-2 Dec", "Freeze; final picks: t04 + up to two variants that differ on uncertain choices."),
+    ("Done 19 Nov", "e09 rule re-checked on the final pipeline (e16_comb, 1 switch): no t05. Kaggle "
+                    "token rotated by the user."),
+    ("Frozen 19 Nov", "No further paid runs. Final picks: t04 (main, LB 0.942) + t03 (rounding "
+                      "hedge, LB 0.938); third slot left empty. User: select both on Kaggle, post "
+                      "the submission card + repo link and the gold-inconsistency note."),
 ]
 
 # =========================================================================== shared content
@@ -438,6 +462,8 @@ EXPERIMENT_NOTES: dict[str, str] = {
     "e11_fin": "e07 samples re-finalized ($0): computed values rounded to 3 significant figures "
                "(scalar golds use source precision, tolerance is only 0.1%), categorical answers "
                "snapped to the option offered in the question. +2 fixed / 0 broken: 0.944, holdout 0.979.",
+    "e16_comb": "e09 rule on the final pipeline: e11_fin + DeepSeek re-finalized, evidence rule. "
+                "1 switch (q102 fixed), holdout 0: 0.948 vs 0.944. Real but fires on 1 question -> no t05.",
     "e12_sonnet_esc": "Escalation: questions whose answer shows a calculation or cites 2+ docs (63) "
                       "re-answered by Claude Sonnet 5.5 on the same context. Merged: 0.948 (+1 fixed, "
                       "0 broken, noise) for $1.41 -> not adopted (test would cost ~$1.6).",
@@ -481,6 +507,9 @@ FINDINGS: list[str] = [
     "Any prompt change resamples every answer: the same 2 categorical answers ('net zero' -> 'net "
     "zero commitments') flipped in both prompt tests. Judge a prompt rule on the questions it "
     "targets and treat other changes as noise; the remaining fixes (~0.003 each) are noise-sized.",
+    "Haiku 5.5 is a confident generator: two temperature-0.7 resamples change only 3-6% of "
+    "answers, and when both agree against the temperature-0 answer they are wrong more often than "
+    "right (0 fixed / 2 broken). Voting cannot fix errors the model makes consistently.",
     "Free wins come from matching the scorer exactly: rounding computed values to source precision "
     "and returning the literal option of a multiple-choice question fixed 2 answers, broke none.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "

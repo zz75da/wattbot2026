@@ -94,14 +94,20 @@ values, identical ref sets).
 
 - **Self-consistency voting** (5 samples, gpt-oss-120b): +1.3 pts for 4x the cost; switching to a
   stronger generator with one sample gave +4.2. Generator strength beat ensembling.
+- **3-sample vote with the final generator** (sample 0 = the submitted temperature-0 answer,
+  samples 1-2 at temperature 0.7). Haiku is rarely uncertain: the two extra samples differ from
+  the main one on only 6.1% and 3.3% of questions. They overrode the main answer (both agreeing
+  on another value) on 5 questions: 0 fixed, 2 broken, 3 neutral. Train 0.938 vs 0.944, holdout
+  0.963 vs 0.979; $0.60. Not run on test.
 - **Per-sub-query reranking** (adding each planner sub-query's top-2 passages, aimed at multi-hop
   questions): CrossPaper up, Math down, -0.3 overall. Not adopted.
 - **A second model family as verifier.** DeepSeek V4 Flash on identical context scored 0.911;
   GPT-5.6 luna 0.744. Haiku and DeepSeek disagree on 28 questions: Haiku alone is right on 12,
-  DeepSeek alone on 4, both on 7, neither on 5, so even a perfect picker only reaches 0.952.
-  Choosing by evidence (quote found in the cited doc + value inside the quote) gave +0.4 (noise);
-  a Claude Sonnet 5.5 judge fixed 0 and broke 2. The quotes the generators write cannot tell
-  their answers apart.
+  DeepSeek alone on 4, both on 7, neither on 5, so a perfect picker reaches only 0.952.
+  Choosing by evidence (quote in the cited doc + value in the quote) switches 1 answer, also on
+  the final pipeline (+0.4: deterministic, but tiny);
+  a Claude Sonnet 5.5 judge fixed 0 and broke 2. Their quotes cannot
+  separate the answers.
 - **Escalating hard questions** (any answer with a calculation or 2+ refs, 63 train questions) to
   Claude Sonnet 5.5 on the same context: +1 fixed, 0 broken, $1.41. Not worth it on test.
 - **More prompt rules after e06a.** Three targeted rules (compute a "~55x" ratio from the exact
@@ -110,6 +116,16 @@ values, identical ref sets).
   answers flipped ("net zero" -> "net zero commitments") in both tests: +3/-3 and +2/-2. Two of
   the rules also failed a pattern check on the gold (one applies to 2 questions; abstention
   contradicts the 2% NA base rate). All reverted.
+- **Choosing the source by question-passage word overlap.** On the 11 errors where the model
+  picked a defensible but different source, the passage with the highest overlap with the question
+  came from a gold document in only 4 cases, the same 4 as the reranker's top passage; on 203
+  correctly answered single-source questions overlap was *worse* than the reranker (193 vs 199
+  correct tops). A candidate-list answer format with overlap-based selection was not built.
+- **Stripping question-echo words from categorical answers** ("net zero commitments" for "which
+  kind of commitment?" -> "net zero"). 41 of 45 categorical golds are verbatim spans of the
+  gold quote, and the model's answers already are spans of its own quote (43/45); the issue is
+  span length. The rule fixed 2-3 lengthened answers per run but broke 7, because the gold often
+  keeps the question's word ("idle power", "ML.ENERGY Benchmark", "general-purpose technologies").
 - **String-based citation filtering** (drop refs whose text does not contain the quote or value):
   extra, wrong refs contain the answer value almost as often as correct ones (80% vs 86%), because
   related papers repeat the same headline numbers.
