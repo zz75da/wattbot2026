@@ -105,7 +105,7 @@ values, identical ref sets).
   GPT-5.6 luna 0.744. Haiku and DeepSeek disagree on 28 questions: Haiku alone is right on 12,
   DeepSeek alone on 4, both on 7, neither on 5, so a perfect picker reaches only 0.952.
   Choosing by evidence (quote in the cited doc + value in the quote) switches 1 answer, also on
-  the final pipeline (+0.4, noise);
+  the final pipeline (+0.4: deterministic, but tiny);
   a Claude Sonnet 5.5 judge fixed 0 and broke 2. Their quotes cannot
   separate the answers.
 - **Escalating hard questions** (any answer with a calculation or 2+ refs, 63 train questions) to

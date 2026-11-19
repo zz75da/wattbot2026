@@ -157,8 +157,8 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "rounded), then combined with e11_fin by the evidence rule (e16_comb): 219 agree, 25 keep "
      "Haiku, 1 switch (q102, dev: (2,4) -> 2, fixed). Holdout: 0 switches.",
      "Train 0.948 vs 0.944 (+1 fixed / 0 broken), holdout unchanged. The rule fires on 1 train "
-     "question (< 3, the overfitting floor) and would change ~1 test answer: no DeepSeek test run "
-     "pending the user's decision."),
+     "question (< 3, the overfitting floor) and would change ~1 test answer. The +1 is "
+     "real (deterministic replay, no sampling noise) but too small: no DeepSeek test run, no t05."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -246,10 +246,11 @@ NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
                     "+ verification, error audit, deterministic post-processing (t01-t04)."),
     ("Done 19 Nov", "Citation audit (no deterministic fix), clean-clone reproduction of t04, "
                     "WRITEUP.md + submission card in tag v0.4.1-t04."),
-    ("By 2 Dec", "User: post the submission card + repo link in the Writeup Index thread; rotate "
-                 "the Kaggle token. Optional, only if clearly validated: a 3rd final pick that "
-                 "differs on an uncertain choice. Keep >= $2 reserve."),
-    ("1-2 Dec", "Freeze; final picks: t04 + up to two variants that differ on uncertain choices."),
+    ("Done 19 Nov", "e09 rule re-checked on the final pipeline (e16_comb, 1 switch): no t05. Kaggle "
+                    "token rotated by the user."),
+    ("Frozen 19 Nov", "No further paid runs. Final picks: t04 (main, LB 0.942) + t03 (rounding "
+                      "hedge, LB 0.938); third slot left empty. User: select both on Kaggle, post "
+                      "the submission card + repo link and the gold-inconsistency note."),
 ]
 
 # =========================================================================== shared content
@@ -462,7 +463,7 @@ EXPERIMENT_NOTES: dict[str, str] = {
                "(scalar golds use source precision, tolerance is only 0.1%), categorical answers "
                "snapped to the option offered in the question. +2 fixed / 0 broken: 0.944, holdout 0.979.",
     "e16_comb": "e09 rule on the final pipeline: e11_fin + DeepSeek re-finalized, evidence rule. "
-                "1 switch (q102 fixed), holdout 0: 0.948 vs 0.944. Fires on 1 question -> noise.",
+                "1 switch (q102 fixed), holdout 0: 0.948 vs 0.944. Real but fires on 1 question -> no t05.",
     "e12_sonnet_esc": "Escalation: questions whose answer shows a calculation or cites 2+ docs (63) "
                       "re-answered by Claude Sonnet 5.5 on the same context. Merged: 0.948 (+1 fixed, "
                       "0 broken, noise) for $1.41 -> not adopted (test would cost ~$1.6).",
