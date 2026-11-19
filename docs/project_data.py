@@ -128,6 +128,14 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "+0.1 train / -2.7 holdout from resampling flips -> reverted, code reproduces t04/t04b.",
      "e13 (3 rules) +3/-3; e14 (ratio rule only) +2/-2; $0.61. Loss split: value 0.043, "
      "citations 0.013, NA 0.0002."),
+    ("2026-11-19", "27. Final-pick check, citation audit, reproducibility, write-up",
+     "The 8 test values where narrowed rounding differs are all model-computed, and all 10 train "
+     "golds with 4-5 s.f. are copied (already exempt) -> t04 rule kept, t04b dropped. Citations: "
+     "0 over-citing, 8 under-citing (gold adds the paper that originated a quoted figure; worth "
+     "0.002), 7 swaps, 6 tied to wrong values -> no rule. Clean clone of the GitHub repo + local "
+     "corpus/cache + dummy API key reproduces t04 with 0 LLM calls; ref order made deterministic. "
+     "Git history scanned: no secrets, no competition data. WRITEUP.md written (2,300 words).",
+     "Tag v0.4.1-t04 = t04 code + WRITEUP.md."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -213,12 +221,12 @@ DECISIONS = [  # (date, decision, rationale)
 NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
     ("Done 19 Nov", "Evaluation hygiene, citation study, prompt fixes, figure descriptions, 2nd model "
                     "+ verification, error audit, deterministic post-processing (t01-t04)."),
-    ("20-23 Nov", "Free citation audit: 16 questions have the right value but imperfect refs "
-                  "(0.013 of score); look for a deterministic pattern, replay-test at $0."),
-    ("23-28 Nov", "Reproducibility (clean clone -> t04b end to end) and WRITEUP.md + submission "
-                  "card; keep >= $2 for final test runs. Submissions only for validated changes."),
-    ("1-2 Dec", "Freeze; final picks: t04, t03 (fallback if rounding does not hold on test), "
-                "t04b or another only if clearly better."),
+    ("Done 19 Nov", "Citation audit (no deterministic fix), clean-clone reproduction of t04, "
+                    "WRITEUP.md + submission card in tag v0.4.1-t04."),
+    ("By 2 Dec", "User: post the submission card + repo link in the Writeup Index thread; rotate "
+                 "the Kaggle token. Optional, only if clearly validated: a 3rd final pick that "
+                 "differs on an uncertain choice. Keep >= $2 reserve."),
+    ("1-2 Dec", "Freeze; final picks: t04 + up to two variants that differ on uncertain choices."),
 ]
 
 # =========================================================================== shared content
