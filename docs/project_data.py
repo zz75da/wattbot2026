@@ -145,6 +145,13 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "with cosine >= 0.95, 24 >= 0.90; the nearest train question is already example #1 for all "
      "317; t04 equals the neighbour's gold on 1 of 24 (q556, a different GPU, independently 1).",
      "No paid run justified by these checks."),
+    ("2026-11-19", "29. 3-sample vote validation (train)",
+     "e15_vote3: sample 0 = e07 (temperature 0, cached), samples 1-2 at 0.7, finalize() on each "
+     "sample, majority vote (sample 0 kept when all differ). 504 paid calls, $0.60. Samples 1/2 "
+     "differ from sample 0 on 6.1% / 3.3% of questions. Overrides (1 and 2 agree against 0): 5 -> "
+     "0 fixed, 2 broken (q107 holdout, q506 dev), 3 neutral.",
+     "Train 0.938 vs 0.944, holdout 0.963 vs 0.979. Gate (+2 net fixes) not met: test samples not "
+     "run, $0.78 kept in reserve."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -490,6 +497,9 @@ FINDINGS: list[str] = [
     "Any prompt change resamples every answer: the same 2 categorical answers ('net zero' -> 'net "
     "zero commitments') flipped in both prompt tests. Judge a prompt rule on the questions it "
     "targets and treat other changes as noise; the remaining fixes (~0.003 each) are noise-sized.",
+    "Haiku 5.5 is a confident generator: two temperature-0.7 resamples change only 3-6% of "
+    "answers, and when both agree against the temperature-0 answer they are wrong more often than "
+    "right (0 fixed / 2 broken). Voting cannot fix errors the model makes consistently.",
     "Free wins come from matching the scorer exactly: rounding computed values to source precision "
     "and returning the literal option of a multiple-choice question fixed 2 answers, broke none.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "

@@ -94,6 +94,11 @@ values, identical ref sets).
 
 - **Self-consistency voting** (5 samples, gpt-oss-120b): +1.3 pts for 4x the cost; switching to a
   stronger generator with one sample gave +4.2. Generator strength beat ensembling.
+- **3-sample vote with the final generator** (sample 0 = the submitted temperature-0 answer,
+  samples 1-2 at temperature 0.7). Haiku is rarely uncertain: the two extra samples differ from
+  the main one on only 6.1% and 3.3% of questions. They overrode the main answer (both agreeing
+  on another value) on 5 questions: 0 fixed, 2 broken, 3 neutral. Train 0.938 vs 0.944, holdout
+  0.963 vs 0.979; $0.60. Not run on test.
 - **Per-sub-query reranking** (adding each planner sub-query's top-2 passages, aimed at multi-hop
   questions): CrossPaper up, Math down, -0.3 overall. Not adopted.
 - **A second model family as verifier.** DeepSeek V4 Flash on identical context scored 0.911;
