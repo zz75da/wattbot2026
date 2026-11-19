@@ -20,6 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 PARSED = ROOT / "corpus" / "parsed"
 INDEX = ROOT / "corpus" / "index"
+FIGURES = ROOT / "corpus" / "figures"
 
 CHUNK_WORDS = 180
 OVERLAP = 60
@@ -49,6 +50,15 @@ def make_chunks() -> list[dict]:
                     "doc_id": doc["id"], "page": p["page"], "kind": "table",
                     "header": f"{header} p.{p['page']} [table {t_i + 1}]",
                     "text": " ".join(tw),
+                })
+        # figure descriptions written by a vision LLM (figures.py), one chunk per figure
+        fig_file = FIGURES / f"{doc['id']}.json"
+        if fig_file.exists():
+            for fig in json.loads(fig_file.read_text(encoding="utf-8")):
+                chunks.append({
+                    "doc_id": doc["id"], "page": fig["page"], "kind": "figure",
+                    "header": f"{header} p.{fig['page']} [{fig['label']} — figure, described from the image]",
+                    "text": " ".join(fig["description"].split()[:TABLE_MAX_WORDS]),
                 })
         step = CHUNK_WORDS - OVERLAP
         for start in range(0, max(1, len(words) - OVERLAP), step):
@@ -83,7 +93,8 @@ def main(local: bool = False) -> None:
     with (INDEX / "chunks.jsonl").open("w", encoding="utf-8") as f:
         for c in chunks:
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
-    print(f"{len(chunks)} chunks ({sum(c['kind'] == 'table' for c in chunks)} tables)")
+    print(f"{len(chunks)} chunks ({sum(c['kind'] == 'table' for c in chunks)} tables, "
+          f"{sum(c['kind'] == 'figure' for c in chunks)} figures)")
     texts = [f"{c['header']}\n{c['text']}" for c in chunks]
     if local:
         emb, backend, model = embed_texts(texts), "local", EMBED_MODEL

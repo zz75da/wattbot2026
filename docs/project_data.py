@@ -101,6 +101,11 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
     ("2026-11-19", "22. Error-driven prompt fixes + multi-hop test",
      "e06a prompt fixes (0.930, LB 0.924); e06b per-sub-query reranking (no gain, not adopted).",
      "Submitted t02 -> public LB 0.924."),
+    ("2026-11-19", "23. Figure descriptions (vision)",
+     "figures.py: pages with a figure caption OR dominated by an image / vector chart (918 pages) "
+     "rendered at 1400 px and described by Claude Haiku 5.5 (caption, axes, every legend entry "
+     "with count, readable values). 750 descriptions -> 'figure' chunks in the index.",
+     "$0.99; train 0.938, public LB 0.938 (t03)."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -145,6 +150,9 @@ SUBMISSIONS = [  # (date, experiment id, public LB score, selected?, notes)
     ("2026-11-19", "t02_prompt", "0.924", "candidate",
      "Config of e06a (train 0.930): e05 + prompt fixes from error analysis. +1.5 on the public LB, "
      "matching the train gain. Git tag v0.2-t02."),
+    ("2026-11-19", "t03_figs", "0.938", "candidate",
+     "Config of e07 (train 0.938): e06a + vision figure descriptions. Public LB = train score. "
+     "Git tag v0.3-t03."),
 ]
 
 DECISIONS = [  # (date, decision, rationale)
@@ -388,6 +396,8 @@ EXPERIMENT_NOTES: dict[str, str] = {
                    "+1.4 pts (holdout +3.6), 7 fixed / 3 broken.",
     "e06b_subq": "e06a + 2 extra passages per planner sub-query (multi-hop). CrossPaper up, Math "
                  "down, overall -0.3 -> within noise, not adopted.",
+    "e07_figs": "e06a + 750 figure descriptions from a vision LLM (Haiku 5.5 on 918 rendered pages, "
+                "$0.99) indexed as 'figure' chunks. Figure questions 0.900 -> 0.956; holdout 0.966.",
 }
 RETRIEVAL_RESULTS: list[tuple] = [  # (variant, hit@5, hit@10, hit@15, recall@15)
     ("BM25 (lexical)", "0.833", "0.883", "0.888", "0.863"),
@@ -413,6 +423,10 @@ FINDINGS: list[str] = [
     "often as correct ones (80% vs 86%), because related papers repeat the same headline numbers.",
     "Prompt rules derived from error analysis (copy stated figures, don't round computed ones, cite "
     "one doc by default) gave +1.4 train / +1.5 public LB.",
+    "Figures: text extraction misses map legends and bar values; describing the rendered page "
+    "with a vision model (caption + axes + legend count + values) fixed most Figure questions "
+    "(0.90 -> 0.96) for under $1. Caption detection alone misses figures whose caption is inside "
+    "the image, so pages dominated by an image or vector drawing are added.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "
     "cheaper one (Cohere, ~4x cheaper). Contrary to the SciRet warning, reranking helped here.",
 ]

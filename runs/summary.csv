@@ -7,3 +7,4 @@ e04_haiku55,0.8548,245,0.849,0.841,0.996,0.355,anthropic/claude-haiku-5.5,1,15,c
 e05_haiku_agl,0.9155,245,0.910,0.915,0.996,0.041,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro
 e06a_prompt,0.9300,245,0.927,0.926,0.996,0.294,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro
 e06b_subq,0.9275,245,0.922,0.929,0.996,0.359,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro
+e07_figs,0.9381,245,0.935,0.937,0.996,0.185,anthropic/claude-haiku-5.5,1,15,cohere/rerank-5-pro
