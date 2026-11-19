@@ -1,0 +1,23 @@
+{
+  "model": "anthropic/claude-sonnet-5.5",
+  "reasoning": "medium",
+  "n_samples": 1,
+  "temperature": 0.0,
+  "top_k": 15,
+  "n_candidates": 60,
+  "retry_top_k": 30,
+  "n_examples": 4,
+  "blank_vote_ratio": 0.5,
+  "rerank": "remote",
+  "rerank_model": "cohere/rerank-5-pro",
+  "subq_k": 0,
+  "planner_model": "anthropic/claude-haiku-5.5",
+  "split": "train",
+  "name": "e12_sonnet_esc",
+  "limit": 0,
+  "random": false,
+  "seed": 0,
+  "ids": "q004,q009,q021,q023,q029,q058,q072,q083,q085,q088,q102,q104,q113,q133,q134,q137,q149,q150,q156,q163,q189,q214,q215,q216,q220,q221,q222,q223,q232,q241,q286,q287,q308,q326,q355,q368,q390,q421,q430,q435,q437,q445,q451,q465,q469,q482,q494,q496,q499,q504,q508,q510,q518,q519,q528,q538,q559,q562,q565,q566,q573,q576,q578",
+  "blank_ratio": 0.5,
+  "parallel": 2
+}

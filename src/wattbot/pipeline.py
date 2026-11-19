@@ -153,7 +153,43 @@ def finalize(sample: dict, question: str, unit: str) -> str:
         for num, word in _SCALED.findall(text):
             if abs(float(num.replace(",", "")) - x) < 1e-9 * max(1, abs(x)):
                 return _fmt_num(repr(x * _SCALE[word.lower()]))
+    if u == "is_blank" and v != BLANK:
+        v = snap_choice(v, question)
+    if _NUM.match(v):
+        v = round_computed(v, sample)
     return v
+
+
+# question offers options: "...placed: substitution, induction, or scale effects?"
+_CHOICES = re.compile(r"([\w\-' ]+(?:,\s*[\w\-' ]+)+,?\s+or\s+[\w\-' ]+)\?\s*$")
+
+
+def snap_choice(v: str, question: str) -> str:
+    """Categorical answer to a multiple-choice question -> exactly the offered option
+    ("Induction impacts" -> "induction"; e07 audit, q439)."""
+    m = _CHOICES.search(question)
+    if not m:
+        return v
+    opts = [o.strip().lower() for o in re.split(r",\s*(?:or\s+)?|\s+or\s+", m.group(1)) if o.strip()]
+    low = v.lower()
+    hits = [o for o in opts if re.search(rf"\b{re.escape(o)}", low)]
+    return hits[0] if len(hits) == 1 and hits[0] != low else v
+
+
+_CALC = re.compile(r"[/÷×*]|\bdivid|\bmultipl|\bsubtract|\bminus\b|\bratio\b|=\s*~?\d", re.I)
+
+
+def round_computed(v: str, sample: dict) -> str:
+    """A value the model COMPUTED (not copied) -> 3 significant figures. Gold scalars for derived
+    quantities are written at source precision (1.33, 7.52, 86.8) and the scorer allows only
+    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits."""
+    x = float(v)
+    if x == 0 or x.is_integer() or len(re.sub(r"[^0-9]", "", f"{x:.10g}").strip("0")) <= 3:
+        return v
+    quote = str(sample.get("supporting_quote") or "").replace(",", "")
+    if v in quote or not _CALC.search(str(sample.get("explanation") or "")):
+        return v       # copied from the source, or no calculation shown
+    return _fmt_num(f"{x:.3g}")
 
 
 def _fmt_num(s: str) -> str:
