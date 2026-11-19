@@ -90,6 +90,17 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "Adopted: citation validator, table/figure index, independent verifier, hold-out + per-type "
      "reports. Already measured differently: hosted 8B embedder/reranker beat the local 0.6B "
      "plan; voting gave only +1.3 pts."),
+    ("2026-11-19", "20. Evaluation hygiene",
+     "evaluate.py: frozen stratified 60-question hold-out, per-type scores, bootstrap CIs, paired "
+     "run comparison, automatic error categories.",
+     "Noise level measured: 95% CI +/-3 pts (245 Qs), +/-6 pts (hold-out)."),
+    ("2026-11-19", "21. Citation layer study",
+     "cite.py checks quotes/values against the parsed corpus; 4 deterministic ref filters "
+     "simulated offline on e05.", "None helps (correct and extra refs share the same signals) -> "
+     "citation precision handled in the prompt instead."),
+    ("2026-11-19", "22. Error-driven prompt fixes + multi-hop test",
+     "e06a prompt fixes (0.930, LB 0.924); e06b per-sub-query reranking (no gain, not adopted).",
+     "Submitted t02 -> public LB 0.924."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -131,6 +142,9 @@ SUBMISSIONS = [  # (date, experiment id, public LB score, selected?, notes)
     ("2026-11-19", "t01_haiku_agl", "0.909", "candidate",
      "Config of e05 (train 0.916): BM25 + qwen3-embedding-8b, RRF, Cohere rerank-5-pro, top-15, "
      "Claude Haiku 5.5, 1 sample. Public LB tracks train within 0.007. Git tag v0.1-t01."),
+    ("2026-11-19", "t02_prompt", "0.924", "candidate",
+     "Config of e06a (train 0.930): e05 + prompt fixes from error analysis. +1.5 on the public LB, "
+     "matching the train gain. Git tag v0.2-t02."),
 ]
 
 DECISIONS = [  # (date, decision, rationale)
@@ -369,6 +383,11 @@ EXPERIMENT_NOTES: dict[str, str] = {
     "e04_haiku55": "Generator swapped to Claude Haiku 5.5 (one sample): +4.2 pts over gpt-oss-120b "
                    "and cheaper than 5-vote gpt-oss -> generator strength > voting.",
     "e05_haiku_agl": "Haiku 5.5 + agl2025 added to the corpus (manual download; 46 pages, 168 chunks).",
+    "e06a_prompt": "Prompt: copy stated numbers instead of recomputing, no rounding of computed values, "
+                   "same-metric inputs for cross-source maths, yes/no -> 1/0, cite usually one doc. "
+                   "+1.4 pts (holdout +3.6), 7 fixed / 3 broken.",
+    "e06b_subq": "e06a + 2 extra passages per planner sub-query (multi-hop). CrossPaper up, Math "
+                 "down, overall -0.3 -> within noise, not adopted.",
 }
 RETRIEVAL_RESULTS: list[tuple] = [  # (variant, hit@5, hit@10, hit@15, recall@15)
     ("BM25 (lexical)", "0.833", "0.883", "0.888", "0.863"),
@@ -388,6 +407,12 @@ FINDINGS: list[str] = [
     "Fusing BM25 + dense with RRF adds ~4.5 pts hit@5 for free; a cross-encoder reranker adds "
     "another ~2.5 pts hit@5 and saturates at hit@10 = 0.917 (the ceiling is now the 60 fused "
     "candidates, not the ranking).",
+    "Measured noise: one sample per question flips ~13 answers between identical runs; 95% CI of a "
+    "245-question score is +/-3 pts. Only paired comparisons on the same questions are reliable.",
+    "Citations cannot be cleaned with string checks: extra (wrong) refs contain the answer value as "
+    "often as correct ones (80% vs 86%), because related papers repeat the same headline numbers.",
+    "Prompt rules derived from error analysis (copy stated figures, don't round computed ones, cite "
+    "one doc by default) gave +1.4 train / +1.5 public LB.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "
     "cheaper one (Cohere, ~4x cheaper). Contrary to the SciRet warning, reranking helped here.",
 ]
