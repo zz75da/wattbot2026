@@ -182,9 +182,11 @@ _CALC = re.compile(r"[/÷×*]|\bdivid|\bmultipl|\bsubtract|\bminus\b|\bratio\b|=
 def round_computed(v: str, sample: dict) -> str:
     """A value the model COMPUTED (not copied) -> 3 significant figures. Gold scalars for derived
     quantities are written at source precision (1.33, 7.52, 86.8) and the scorer allows only
-    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits."""
+    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits.
+    Only raw float output (>= 5 significant digits) is rounded: 10 train scalar golds keep 4-5
+    s.f. (150.4, 178.97), so a short value is left as the model wrote it."""
     x = float(v)
-    if x == 0 or x.is_integer() or len(re.sub(r"[^0-9]", "", f"{x:.10g}").strip("0")) <= 3:
+    if x == 0 or x.is_integer() or len(re.sub(r"[^0-9]", "", f"{x:.10g}").lstrip("0")) < 5:
         return v
     quote = str(sample.get("supporting_quote") or "").replace(",", "")
     if v in quote or not _CALC.search(str(sample.get("explanation") or "")):

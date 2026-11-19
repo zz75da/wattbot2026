@@ -119,6 +119,15 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "and multiple-choice snapping; scripts/replay_finalize.py re-applies it to saved samples ($0). "
      "Sonnet 5.5 escalation on 63 calculation/multi-source questions: +1 fixed for $1.41, not adopted.",
      "e11_fin train 0.944 (+2 fixed / 0 broken), holdout 0.979; t04 public LB 0.942."),
+    ("2026-11-19", "26. Validation of the free rules + one prompt test",
+     "Rounding rule narrowed to raw float output (>= 5 s.f.): 10 of 163 scalar train golds keep "
+     "4-5 s.f. (150.4, 178.97). Same train score, 9 test values changed instead of 17 (t04b, kept "
+     "as a final-pick candidate). 'Name one of the two -> first' applies to 2 train questions only "
+     "(overfitting) and a scope-blank rule contradicts the abstention decision: both dropped. "
+     "Prompt rule 'compute a ~ratio from exact table values' fixed its target (q085) but net "
+     "+0.1 train / -2.7 holdout from resampling flips -> reverted, code reproduces t04/t04b.",
+     "e13 (3 rules) +3/-3; e14 (ratio rule only) +2/-2; $0.61. Loss split: value 0.043, "
+     "citations 0.013, NA 0.0002."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
@@ -204,12 +213,12 @@ DECISIONS = [  # (date, decision, rationale)
 NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
     ("Done 19 Nov", "Evaluation hygiene, citation study, prompt fixes, figure descriptions, 2nd model "
                     "+ verification, error audit, deterministic post-processing (t01-t04)."),
-    ("20-25 Nov", "Free prompt rules for source choice (prefer exact table values over '~' rounded "
-                  "statements; 'name one of the two' -> the first; scope must match or abstain), "
-                  "tested by one Haiku train run (~$0.35) and kept only if 0 net broken."),
-    ("26-30 Nov", "Robustness: re-run the final config twice to measure LB/train stability; "
-                  "keep >= $2 for the final test runs."),
-    ("1-2 Dec", "Freeze; pick final submissions; tag repo per submission; WRITEUP.md + card."),
+    ("20-23 Nov", "Free citation audit: 16 questions have the right value but imperfect refs "
+                  "(0.013 of score); look for a deterministic pattern, replay-test at $0."),
+    ("23-28 Nov", "Reproducibility (clean clone -> t04b end to end) and WRITEUP.md + submission "
+                  "card; keep >= $2 for final test runs. Submissions only for validated changes."),
+    ("1-2 Dec", "Freeze; final picks: t04, t03 (fallback if rounding does not hold on test), "
+                "t04b or another only if clearly better."),
 ]
 
 # =========================================================================== shared content
@@ -461,6 +470,9 @@ FINDINGS: list[str] = [
     "calculation error was arithmetic: the model picks a plausible but different input (e.g. 3 Wh "
     "instead of 0.42 Wh per query, Google's 1 L/kWh instead of Amazon's 0.18). These are choices "
     "between defensible sources, which neither a 2nd model, a judge nor a stronger model fixes.",
+    "Any prompt change resamples every answer: the same 2 categorical answers ('net zero' -> 'net "
+    "zero commitments') flipped in both prompt tests. Judge a prompt rule on the questions it "
+    "targets and treat other changes as noise; the remaining fixes (~0.003 each) are noise-sized.",
     "Free wins come from matching the scorer exactly: rounding computed values to source precision "
     "and returning the literal option of a multiple-choice question fixed 2 answers, broke none.",
     "Two very different rerankers (Qwen3 8B, Cohere Rerank 5 Pro) score identically -> pick the "
