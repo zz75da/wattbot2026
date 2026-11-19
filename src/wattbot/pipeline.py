@@ -182,7 +182,9 @@ _CALC = re.compile(r"[/÷×*]|\bdivid|\bmultipl|\bsubtract|\bminus\b|\bratio\b|=
 def round_computed(v: str, sample: dict) -> str:
     """A value the model COMPUTED (not copied) -> 3 significant figures. Gold scalars for derived
     quantities are written at source precision (1.33, 7.52, 86.8) and the scorer allows only
-    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits."""
+    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits.
+    Copied values are never touched (value found in the quote, or no calculation in the
+    explanation): the 10 train golds with 4-5 s.f. (150.4, 178.97, 2.907) are all copied ones."""
     x = float(v)
     if x == 0 or x.is_integer() or len(re.sub(r"[^0-9]", "", f"{x:.10g}").strip("0")) <= 3:
         return v
@@ -323,7 +325,8 @@ class WattBot:
         win_key = counts.most_common(1)[0][0]
         winners = [s for s in answered if vote_key(s["_value"]) == win_key]
         # refs: keep doc ids cited by at least half of the agreeing samples, and present in context
-        ref_counts = Counter(r for s in winners for r in set(_as_list(s.get("ref_id"))))
+        # dict.fromkeys, not set: keeps the model's order, so output does not depend on PYTHONHASHSEED
+        ref_counts = Counter(r for s in winners for r in dict.fromkeys(_as_list(s.get("ref_id"))))
         refs = [r for r, c in ref_counts.items() if c >= math.ceil(len(winners) / 2)
                 and (r in ctx_docs or r in self.meta.index)]
         best = winners[0]

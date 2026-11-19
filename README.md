@@ -19,16 +19,25 @@ Hosted models are reached through OpenRouter; every call is cached in SQLite so 
 | e03 | 5-sample voting | 0.826 |
 | e04 | Claude Haiku 5.5 generator | 0.855 |
 | e05 | + missing agl2025 report in the corpus | 0.916 |
+| e06a | prompt rules from error analysis | 0.930 |
+| e07 | + vision descriptions of 750 figures | 0.938 |
+| e11 | + deterministic post-processing (rounding of computed values, option snapping) | 0.944 |
+
+Public leaderboard: t01 0.909, t02 0.924, t03 0.938, **t04 0.942**. Full report, negative results and
+error audit: [WRITEUP.md](WRITEUP.md).
 
 ## Reproduce
 ```
 uv venv --python 3.12 && uv pip install -e .
 # put OPENROUTER_API_KEY=... in .env ; competition files in data/ ; PDFs fetched by scripts/fetch_corpus.py
+# agl2025 returns HTTP 403 to scripts: download it in a browser, save as corpus/pdfs/agl2025.pdf
 python -m wattbot.parse
+python -m wattbot.figures                        # vision figure descriptions
 python -m wattbot.index
 python -m wattbot.eval_retrieval                 # free retrieval benchmark
-python -m wattbot.run --split train --name e05 --model anthropic/claude-haiku-5.5
-python -m wattbot.run --split test  --name t01 --model anthropic/claude-haiku-5.5
+python -m wattbot.run --split train --name e11 --model anthropic/claude-haiku-5.5
+python -m wattbot.evaluate e11                    # per-type report, bootstrap CIs
+python -m wattbot.run --split test  --name t04 --model anthropic/claude-haiku-5.5
 ```
 Competition data and the corpus are not redistributed (competition rules). Design notes and experiment log:
 `docs/WattBot2026_Project_Document.docx`; learning guide: `docs/WattBot2026_Learning_Guide.docx`.
