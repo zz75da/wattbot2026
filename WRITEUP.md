@@ -110,6 +110,16 @@ values, identical ref sets).
   answers flipped ("net zero" -> "net zero commitments") in both tests: +3/-3 and +2/-2. Two of
   the rules also failed a pattern check on the gold (one applies to 2 questions; abstention
   contradicts the 2% NA base rate). All reverted.
+- **Choosing the source by question-passage word overlap.** On the 11 errors where the model
+  picked a defensible but different source, the passage with the highest overlap with the question
+  came from a gold document in only 4 cases, the same 4 as the reranker's top passage; on 203
+  correctly answered single-source questions overlap was *worse* than the reranker (193 vs 199
+  correct tops). A candidate-list answer format with overlap-based selection was not built.
+- **Stripping question-echo words from categorical answers** ("net zero commitments" for "which
+  kind of commitment?" -> "net zero"). 41 of 45 categorical golds are verbatim spans of the
+  gold quote, and the model's answers already are spans of its own quote (43/45); the issue is
+  span length. The rule fixed 2-3 lengthened answers per run but broke 7, because the gold often
+  keeps the question's word ("idle power", "ML.ENERGY Benchmark", "general-purpose technologies").
 - **String-based citation filtering** (drop refs whose text does not contain the quote or value):
   extra, wrong refs contain the answer value almost as often as correct ones (80% vs 86%), because
   related papers repeat the same headline numbers.

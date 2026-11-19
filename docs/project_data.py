@@ -136,6 +136,15 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
      "corpus/cache + dummy API key reproduces t04 with 0 LLM calls; ref order made deterministic. "
      "Git history scanned: no secrets, no competition data. WRITEUP.md written (2,300 words).",
      "Tag v0.4.1-t04 = t04 code + WRITEUP.md."),
+    ("2026-11-19", "28. Free checks for source choice, wording, near-duplicates",
+     "scripts/step1_checks.py ($0). (a) Question-passage word overlap puts a gold passage first in "
+     "4 of 11 source-choice errors (reranker: same 4) and in 193 of 203 correct single-source "
+     "questions (reranker 199) -> no candidate-list format. (b) 41/45 categorical golds are verbatim "
+     "in the gold quote; model answers are verbatim in their own quote 43/45. A question-echo "
+     "stripping rule fixed 2-3 and broke 7 per run -> rejected. (c) Test vs train: 9 test questions "
+     "with cosine >= 0.95, 24 >= 0.90; the nearest train question is already example #1 for all "
+     "317; t04 equals the neighbour's gold on 1 of 24 (q556, a different GPU, independently 1).",
+     "No paid run justified by these checks."),
 ]
 
 LESSONS = [  # (topic, lesson from 2025, how we apply it in 2026)
