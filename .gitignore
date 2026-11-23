@@ -28,3 +28,5 @@ runs/test_train_nearest.csv
 
 # Word documents are local only (rebuilt by docs/build_docs.py)
 *.docx
+# Private, local-only material (mode operatoire generator, helpers)
+docs/local/
