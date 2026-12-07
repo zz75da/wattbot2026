@@ -251,6 +251,11 @@ NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
     ("Frozen 19 Nov", "No further paid runs. Final picks: t04 (main, LB 0.942) + t03 (rounding "
                       "hedge, LB 0.938) selected on Kaggle; third slot left empty. Submission card "
                       "(tag v0.4.2-t04) posted in the Writeup Index thread. Public rank 5th."),
+    ("Final 7 Dec", "Competition closed. Private LB (44% of test): 4th, score 0.944 (winner 0.957, "
+                    "3rd 0.953). Private scores: t04 0.944, t03 0.944, t02 0.935, t01 0.920 - the "
+                    "public ranking of the submissions held; rounding/snapping was neutral on private. "
+                    "Repo made public again on 6 Dec for the host's reproducibility check (secrets "
+                    "audit clean)."),
 ]
 
 # =========================================================================== shared content
