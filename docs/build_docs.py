@@ -164,6 +164,17 @@ def project_document(runs):
     # 11 -----------------------------------------------------------------------------
     d.h1("11. Next steps and final checklist")
     d.table(["When", "Work"], P.NEXT_STEPS, (3.0, 14.0))
+    shot = DOCS / "local" / "img" / "official_ranking.png"   # local only, not in git
+    if shot.exists():
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+        from docx.shared import Cm, Pt
+        d.d.add_picture(str(shot), width=Cm(15))
+        d.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap = d.d.add_paragraph()
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r = cap.add_run("The host's official announcement of the final ranking (zzda75 = this project).")
+        r.italic = True
+        r.font.size = Pt(9)
     d.bullets(P.CHECKLIST)
 
     d.h1("12. References")
