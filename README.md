@@ -4,6 +4,13 @@ Solution code for the Kaggle competition [WattBot 2026](https://www.kaggle.com/c
 answer questions about the energy, carbon and water footprint of AI from a fixed corpus of 122 papers and reports,
 with the value, the supporting document ids and a verbatim quote — or `is_blank` when the corpus cannot support an answer.
 
+**Final result: 3rd place, private leaderboard score 0.945** (Kaggle user zzda75), after the host's
+writeup and code reviews.
+
+<p align="center">
+  <img src="docs/img/official_ranking.png" alt="WattBot 2026 host announcement: final rankings, 1. JuliusLit 0.957, 2. RAGgedy Amp 0.954, 3. zzda75 0.945" width="700">
+</p>
+
 ## Pipeline
 ```
 PDF -> PyMuPDF text + tables (parse.py) -> 180-word chunks with contextual headers (index.py)
