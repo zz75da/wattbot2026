@@ -256,6 +256,11 @@ NEXT_STEPS = [  # revised 19 Nov after the error audit (train 0.944 / LB 0.942)
                     "public ranking of the submissions held; rounding/snapping was neutral on private. "
                     "Repo made public again on 6 Dec for the host's reproducibility check (secrets "
                     "audit clean)."),
+    ("Official result", "After the writeup and code reviews the host published the final ranking "
+                        "(only teams meeting the writeup and code requirements were eligible): "
+                        "1st JuliusLit 0.957, 2nd RAGgedy Amp 0.954, 3rd zzda75 (this project) "
+                        "0.945. Kaggle's leaderboard shows the t04/t03 private score rounded as "
+                        "0.944."),
 ]
 
 # =========================================================================== shared content
