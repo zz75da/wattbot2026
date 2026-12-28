@@ -1,5 +1,8 @@
 # WattBot 2026 — evidence-first hybrid RAG with a measured error budget
 
+> **Erratum, 28 December 2026.** The hold-out set was not as independent as this write-up first stated, so its
+> 0.979 score is probably optimistic. See [Erratum: use of the hold-out](#erratum-use-of-the-hold-out).
+
 ## Submission card
 
 ```nix
@@ -34,6 +37,28 @@ examples or rule writing. **Measured noise:** one sample per question flips ~13 
 identical runs; the 95% bootstrap CI of a 245-question score is about ±3 points. Every decision
 below was taken on a *paired* comparison (same questions, fixed/broken counts), not on a headline
 number. The public LB has tracked train within 0.007 on all four submissions.
+
+### Erratum: use of the hold-out
+
+*Added on 28 December 2026. The original paragraph above is left unchanged.*
+
+The statement that the hold-out is "never used for few-shot examples or rule writing" is **wrong**:
+
+- **Few-shot examples.** On train, the 4 nearest questions are taken from all 244 other train questions, hold-out
+  included. 125 of the 185 development questions and 38 of the 60 hold-out questions had at least one hold-out
+  question, with its reference answer, among their examples. No question ever saw its own entry, but for 3 hold-out
+  questions an example carried the same (non True/False) answer value.
+- **Rule writing.** The e11 post-processing rules came from an audit of all 16 remaining value errors on the 245
+  questions, 2 of them in the hold-out. One of these 2 was fixed by the new rules, which is the whole move of the
+  hold-out from 0.966 (e07) to 0.979 (e11).
+- **Model selection.** The split was frozen after e05: the model, voting and corpus choices had already been compared
+  on all 245 questions, and the hold-out score was read at each later step.
+
+**Effect on 0.979.** It is not an independent estimate and is probably optimistic. The size of the bias was not
+measured. The set is also small: the 95% interval is [0.949, 0.998], and a random draw of 60 questions differs from
+the other 185 by at least as much (4.5 points) in about 11% of cases. The leaderboard scores, computed on test
+questions whose answers we never had, are the better estimate. **The submitted answers and the leaderboard scores are
+not affected**: using the train questions as examples for the test set is part of the described method.
 
 ## Approach
 
