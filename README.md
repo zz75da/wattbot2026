@@ -46,5 +46,17 @@ python -m wattbot.run --split train --name e11 --model anthropic/claude-haiku-5.
 python -m wattbot.evaluate e11                    # per-type report, bootstrap CIs
 python -m wattbot.run --split test  --name t04 --model anthropic/claude-haiku-5.5
 ```
+
+## Licence
+The source code of this repository (`src/`, `scripts/`, `docs/*.py`) is released under the [MIT licence](LICENSE).
+It also applies to the same source code as published in tag `v0.4.2-t04` (commit `8c61bc8`), which predates the
+licence file.
+
+The licence does **not** cover, and grants no right on:
+- the competition data (questions, reference answers, metadata), which are not in this repository;
+- the articles and reports of the corpus, which are not in this repository and keep their own licences;
+- the names, logos and screenshots of third parties, including `docs/img/official_ranking.png`;
+- the hosted models, which are subject to their providers' terms.
+
 Competition data and the corpus are not redistributed (competition rules). Design notes and experiment log:
 `docs/WattBot2026_Project_Document.docx`; learning guide: `docs/WattBot2026_Learning_Guide.docx`.
