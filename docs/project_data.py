@@ -93,7 +93,8 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
     ("2026-11-19", "20. Evaluation hygiene",
      "evaluate.py: frozen stratified 60-question hold-out, per-type scores, bootstrap CIs, paired "
      "run comparison, automatic error categories.",
-     "Noise level measured: 95% CI +/-3 pts (245 Qs), +/-6 pts (hold-out)."),
+     "Noise level measured: 95% CI +/-3 pts (245 Qs), +/-6 pts (hold-out). Erratum 2026-12-28: the "
+     "hold-out was not fully independent (few-shot examples, e11 rules), see WRITEUP.md."),
     ("2026-11-19", "21. Citation layer study",
      "cite.py checks quotes/values against the parsed corpus; 4 deterministic ref filters "
      "simulated offline on e05.", "None helps (correct and extra refs share the same signals) -> "
@@ -706,7 +707,8 @@ SELF_TEST = [
     ("Why is over-abstaining dangerous in WattBot 2026?",
      "Only 2% of questions are unanswerable; each needless is_blank loses 0.75 + 0.20."),
     ("How do you avoid leakage when using train questions as few-shot examples on train?",
-     "Exclude the question being answered (leave-one-out)."),
+     "Exclude the question being answered (leave-one-out). To keep a hold-out independent, also exclude "
+     "all its questions from the examples: this project did not (see the erratum in WRITEUP.md)."),
     ("Why cache LLM calls?",
      "Reproducibility (required for top teams), zero-cost re-runs, crash safety."),
     ("What is HyDE?",

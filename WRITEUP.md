@@ -38,6 +38,9 @@ identical runs; the 95% bootstrap CI of a 245-question score is about ±3 points
 below was taken on a *paired* comparison (same questions, fixed/broken counts), not on a headline
 number. The public LB has tracked train within 0.007 on all four submissions.
 
+> **Corrected on 28 December 2026:** the hold-out *was* used for few-shot examples and rule writing. See the
+> [erratum](#erratum-use-of-the-hold-out) just below.
+
 ### Erratum: use of the hold-out
 
 *Added on 28 December 2026. The original paragraph above is left unchanged.*

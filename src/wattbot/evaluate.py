@@ -2,7 +2,9 @@
 
 Why: with 245 questions, one LLM sample per question flips ~13 answers between identical runs,
 i.e. +-1 pt of pure noise. Decisions must therefore be made on
-  * a frozen HOLD-OUT (60 questions, stratified) that is never used to tune prompts/rules,
+  * a frozen HOLD-OUT (60 questions, stratified). It was not fully independent: hold-out questions
+    served as few-shot examples and 2 of them were in the audit behind the e11 rules, so its score
+    is probably optimistic (see "Erratum: use of the hold-out" in WRITEUP.md),
   * paired bootstrap confidence intervals (same questions, two runs),
   * per-evidence-type scores, so a gain on tables is not hidden by a loss on figures.
 
