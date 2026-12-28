@@ -160,13 +160,13 @@ def finalize(sample: dict, question: str, unit: str) -> str:
     return v
 
 
-# question offers options: "...placed: substitution, induction, or scale effects?"
+# question offers options: "...which colour is it: red, green, or blue?"
 _CHOICES = re.compile(r"([\w\-' ]+(?:,\s*[\w\-' ]+)+,?\s+or\s+[\w\-' ]+)\?\s*$")
 
 
 def snap_choice(v: str, question: str) -> str:
     """Categorical answer to a multiple-choice question -> exactly the offered option
-    ("Induction impacts" -> "induction"; e07 audit, q439)."""
+    ("Green shades" -> "green"; from the e07 error audit)."""
     m = _CHOICES.search(question)
     if not m:
         return v
@@ -181,10 +181,10 @@ _CALC = re.compile(r"[/÷×*]|\bdivid|\bmultipl|\bsubtract|\bminus\b|\bratio\b|=
 
 def round_computed(v: str, sample: dict) -> str:
     """A value the model COMPUTED (not copied) -> 3 significant figures. Gold scalars for derived
-    quantities are written at source precision (1.33, 7.52, 86.8) and the scorer allows only
-    +-0.1%, so 1.3333 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits.
+    quantities are written at source precision (e.g. 1.23) and the scorer allows only
+    +-0.1%, so 1.2345 fails; bracketed golds are +-2% wide, which 3 s.f. (<=0.5%) always fits.
     Copied values are never touched (value found in the quote, or no calculation in the
-    explanation): the 10 train golds with 4-5 s.f. (150.4, 178.97, 2.907) are all copied ones."""
+    explanation): the 10 train golds with 4-5 s.f. are all copied ones."""
     x = float(v)
     if x == 0 or x.is_integer() or len(re.sub(r"[^0-9]", "", f"{x:.10g}").strip("0")) <= 3:
         return v

@@ -114,14 +114,14 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
     ("2026-11-19", "25. Error audit + deterministic post-processing",
      "scripts/audit_errors.py rebuilds each wrong question's context from the caches ($0): all 16 "
      "value errors of e07 had a gold doc in the top-15 -> reasoning, not retrieval. Arithmetic was "
-     "never wrong (Math errors: 4 wrong input chosen, 1 rounding, 1 stated '~55x' vs exact 53.6), so "
+     "never wrong (Math errors: 4 wrong input chosen, 1 rounding, 1 approximate stated ratio vs the exact one), so "
      "Python-side arithmetic was NOT built. finalize() gained 3-s.f. rounding of computed values "
      "and multiple-choice snapping; scripts/replay_finalize.py re-applies it to saved samples ($0). "
      "Sonnet 5.5 escalation on 63 calculation/multi-source questions: +1 fixed for $1.41, not adopted.",
      "e11_fin train 0.944 (+2 fixed / 0 broken), holdout 0.979; t04 public LB 0.942."),
     ("2026-11-19", "26. Validation of the free rules + one prompt test",
      "Rounding rule narrowed to raw float output (>= 5 s.f.): 10 of 163 scalar train golds keep "
-     "4-5 s.f. (150.4, 178.97). Same train score, 9 test values changed instead of 17 (t04b, kept "
+     "4-5 s.f. Same train score, 9 test values changed instead of 17 (t04b, kept "
      "as a final-pick candidate). 'Name one of the two -> first' applies to 2 train questions only "
      "(overfitting) and a scope-blank rule contradicts the abstention decision: both dropped. "
      "Prompt rule 'compute a ~ratio from exact table values' fixed its target (q085) but net "
@@ -155,7 +155,7 @@ STEP_LOG = [  # (date, step, what was done, outcome / artefacts)
     ("2026-11-19", "30. e09 rule re-checked on the final pipeline ($0)",
      "DeepSeek V4 Flash samples re-finalized with the current finalize() (e08_fin, 14 values "
      "rounded), then combined with e11_fin by the evidence rule (e16_comb): 219 agree, 25 keep "
-     "Haiku, 1 switch (q102, dev: (2,4) -> 2, fixed). Holdout: 0 switches.",
+     "Haiku, 1 switch (q102, dev, fixed). Holdout: 0 switches.",
      "Train 0.948 vs 0.944 (+1 fixed / 0 broken), holdout unchanged. The rule fires on 1 train "
      "question (< 3, the overfitting floor) and would change ~1 test answer. The +1 is "
      "real (deterministic replay, no sampling noise) but too small: no DeepSeek test run, no t05."),
@@ -290,9 +290,9 @@ METRIC_ROWS = [
 FORMAT_ROWS = [
     ("Single number", "53 (unit: percent)", "±0.1% relative tolerance"),
     ("True / False", "1 or 0", "exact"),
-    ("Tuple (a,b)", "(6.7,12.0)", "every value required, order ignored"),
-    ("Interval [lo,hi]", "[116.9,121.7]", "a single number inside the interval also scores"),
-    ("Category", "Flan-T5-xxl", "exact after normalisation (case, spaces, punctuation)"),
+    ("Tuple (a,b)", "(1.5,4.0)", "every value required, order ignored"),
+    ("Interval [lo,hi]", "[98.0,102.0]", "a single number inside the interval also scores"),
+    ("Category", "Model A", "exact after normalisation (case, spaces, punctuation)"),
     ("Abstention", "is_blank", "only correct when the corpus cannot answer (2% of train)"),
 ]
 
@@ -511,11 +511,11 @@ FINDINGS: list[str] = [
     "stronger judge (Sonnet 5.5) picked the right side reliably. Verification needs a better "
     "signal than the quotes the generators themselves provide.",
     "Error audit: every remaining wrong answer (16) had a gold document in its context, and no "
-    "calculation error was arithmetic: the model picks a plausible but different input (e.g. 3 Wh "
-    "instead of 0.42 Wh per query, Google's 1 L/kWh instead of Amazon's 0.18). These are choices "
+    "calculation error was arithmetic: the model picks a plausible but different input (e.g. a "
+    "widely quoted energy per query instead of the measured one, Google's 1 L/kWh instead of Amazon's 0.18). These are choices "
     "between defensible sources, which neither a 2nd model, a judge nor a stronger model fixes.",
-    "Any prompt change resamples every answer: the same 2 categorical answers ('net zero' -> 'net "
-    "zero commitments') flipped in both prompt tests. Judge a prompt rule on the questions it "
+    "Any prompt change resamples every answer: the same 2 categorical answers (a longer "
+    "phrase replacing a shorter one) flipped in both prompt tests. Judge a prompt rule on the questions it "
     "targets and treat other changes as noise; the remaining fixes (~0.003 each) are noise-sized.",
     "Haiku 5.5 is a confident generator: two temperature-0.7 resamples change only 3-6% of "
     "answers, and when both agree against the temperature-0 answer they are wrong more often than "
@@ -701,8 +701,8 @@ SELF_TEST = [
      "15k chunks per question would take minutes."),
     ("Why put the context before the question?",
      "Models attend most to the end of the prompt; the 2025 winner measured +10 to +33 points."),
-    ("A question asks 'what range...'. Gold is (6.7,12.0). You answer 9. Score on value?",
-     "0 — tuples require every value. For an interval [lo,hi] gold, 9 would have scored if inside."),
+    ("A question asks 'what range...'. Gold is (1.5,4.0). You answer 3. Score on value?",
+     "0 — tuples require every value. For an interval [lo,hi] gold, 3 would have scored if inside."),
     ("Why is over-abstaining dangerous in WattBot 2026?",
      "Only 2% of questions are unanswerable; each needless is_blank loses 0.75 + 0.20."),
     ("How do you avoid leakage when using train questions as few-shot examples on train?",

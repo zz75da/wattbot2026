@@ -76,10 +76,10 @@ short answer, ref_ids, verbatim supporting quote, explanation).
 **Post-processing (`finalize`).** Deterministic repairs that each come from a counted error class:
 number normalisation (separators, `%`, `~`, `x`); a dropped scale word restored from the model's
 own answer text; empty lists replaced by the short answer; multiple-choice answers snapped to the
-literal option offered in the question ("Induction impacts" -> "induction"); and values the model
+literal option offered in the question (e.g. "Green shades" -> "green"); and values the model
 *computed* (a calculation in its explanation, the value not present in its quote) rounded to 3
 significant figures. The rounding matters because the scorer allows ±0.1% and scalar gold values
-for derived quantities are written at source precision (1.33, 7.52, 86.8): 1.3333 fails. All 10
+for derived quantities are written at source precision (e.g. 1.23): 1.2345 fails. All 10
 train golds with 4-5 significant figures are copied values, which the rule never touches.
 `scripts/replay_finalize.py` re-applies `finalize` to saved answers, so this was measured on train
 (+2 fixed, 0 broken) and applied to the test answers without a single new LLM call.
@@ -110,10 +110,10 @@ values, identical ref sets).
   separate the answers.
 - **Escalating hard questions** (any answer with a calculation or 2+ refs, 63 train questions) to
   Claude Sonnet 5.5 on the same context: +1 fixed, 0 broken, $1.41. Not worth it on test.
-- **More prompt rules after e06a.** Three targeted rules (compute a "~55x" ratio from the exact
+- **More prompt rules after e06a.** Three targeted rules (compute an approximate stated ratio from the exact
   table values; "name one of the two" -> the first; abstain on a scope mismatch) each fixed the
   question they targeted, but a prompt change resamples every answer and the same two categorical
-  answers flipped ("net zero" -> "net zero commitments") in both tests: +3/-3 and +2/-2. Two of
+  answers flipped (a longer phrase replaced a shorter one) in both tests: +3/-3 and +2/-2. Two of
   the rules also failed a pattern check on the gold (one applies to 2 questions; abstention
   contradicts the 2% NA base rate). All reverted.
 - **Choosing the source by question-passage word overlap.** On the 11 errors where the model
@@ -121,11 +121,11 @@ values, identical ref sets).
   came from a gold document in only 4 cases, the same 4 as the reranker's top passage; on 203
   correctly answered single-source questions overlap was *worse* than the reranker (193 vs 199
   correct tops). A candidate-list answer format with overlap-based selection was not built.
-- **Stripping question-echo words from categorical answers** ("net zero commitments" for "which
-  kind of commitment?" -> "net zero"). 41 of 45 categorical golds are verbatim spans of the
+- **Stripping question-echo words from categorical answers** (dropping a word
+  of the answer that only repeats the question). 41 of 45 categorical golds are verbatim spans of the
   gold quote, and the model's answers already are spans of its own quote (43/45); the issue is
   span length. The rule fixed 2-3 lengthened answers per run but broke 7, because the gold often
-  keeps the question's word ("idle power", "ML.ENERGY Benchmark", "general-purpose technologies").
+  keeps the question's word.
 - **String-based citation filtering** (drop refs whose text does not contain the quote or value):
   extra, wrong refs contain the answer value almost as often as correct ones (80% vs 86%), because
   related papers repeat the same headline numbers.
@@ -135,9 +135,9 @@ values, identical ref sets).
 On train after e11, the score lost is 0.043 on values, 0.013 on citations and 0.0002 on abstention.
 A free audit of all 16 remaining value errors showed: **every one had a gold document among the 15
 passages given to the model**, and **no calculation error was arithmetic**. Four calculations used
-a plausible but different input (3 Wh instead of 0.42 Wh per chat query; Google's 1 L/kWh on-site
-water instead of Amazon's 0.18; a household-electricity figure from another paper), one copied a
-stated "~55x" instead of the exact 53.6 from the table, seven are categorical wording, one is a
+a plausible but different input (a widely quoted energy per chat query instead of the measured one; Google's 1 L/kWh on-site
+water instead of Amazon's 0.18; a household-electricity figure from another paper), one copied an
+approximate stated ratio instead of the exact one from the table, seven are categorical wording, one is a
 misread chart, one answered an unanswerable question with a near-miss scope. These are judgment
 calls between defensible sources, which is why neither a second model, a judge nor a larger model
 moved the score; a Python calculator would have fixed none of them.
@@ -218,12 +218,10 @@ redistributed.
 
 ### Questions that may need a second look
 
-- **q052 vs q183:** both ask for the mean energy of image generation per 1,000 inferences in
-  luccioni2024. Gold is 2.9 for q052 and 2.907 for q183; the paper's Table 2 gives 2.907, and at
-  ±0.1% tolerance the two golds cannot both be matched by the same reading.
-- **q507:** gold "data center efficiency"; mlperfpower2024 itself uses both "data center
-  efficiency" and "datacenter efficiency" in the PUE discussion, but the scorer's text
-  normalisation does not merge the two spellings.
+- **q052 vs q183:** both ask for the same quantity from the same paper, but the two reference
+  values are rounded differently; at ±0.1% tolerance they cannot both be matched by the same reading.
+- **q507:** the source document spells the expected phrase in two ways (one word or two), and the
+  scorer's text normalisation does not merge the two spellings.
 - **q029 / q220:** the corpus "reports" more than one U.S. per-kWh electricity water figure
   (li2025b 3.1 L/kWh, shehabi2024 4.35 L/kWh) and more than one cloud provider's on-site WUE
   (Amazon 0.18, Google ~1 L/kWh); the question wording does not single out the gold's choice.
